@@ -1,6 +1,6 @@
 (function(){
 const D=window.PITCH,A=D.actual;
-const state={l:new URLSearchParams(location.search).get("lang")==="zh"?1:0,active:"opening",step:0,auto:false,motion:!window.matchMedia("(prefers-reduced-motion: reduce)").matches,panel:"",presenter:null,actualCounts:new Set()};
+const state={l:new URLSearchParams(location.search).get("lang")==="zh"?1:0,active:"opening",step:0,auto:false,motion:!window.matchMedia("(prefers-reduced-motion: reduce)").matches,panel:"",actualCounts:new Set()};
 const t=(a,b)=>state.l?b:a, L=x=>x[state.l],safe=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"),
 asset=n=>(window.PITCH_MEDIA||{})[n]||n, pic=(n,a,cl="")=>`<img class="${cl}" src="${asset(n)}" alt="${safe(a)}" draggable="false" decoding="async">`,
 film=(n,a)=>`<video class="product-film" data-film="${n}" poster="${asset("film/"+n+".webp")}" muted playsinline loop preload="none" aria-label="${safe(a)}"><source src="${asset("film/"+n+".mp4")}" type="video/mp4"></video>`,

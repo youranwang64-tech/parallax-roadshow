@@ -1,15 +1,8 @@
 (function(){
 "use strict";
 const {state:S,t,L,order,ch,view,stepData}=window.F,$=id=>document.getElementById(id),all=(s,root=document)=>Array.from(root.querySelectorAll(s));
-const prefers=window.matchMedia("(prefers-reduced-motion: reduce)"),oldNotes=Object.fromEntries(window.PITCH.chapters.map(x=>[x.id,x.notes]));
+const prefers=window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const serviceNotes={"model": ["Return to the graduate from the opening. PARALLAX uses the same budget and family commitments for both jobs. On Friday a deadline moves up. The graduate tries the commute, dinner and time to draw in both scenarios. If the result depends on how often overtime happens, that becomes a question for the employer before signing.", "开场那位毕业生把两份录用条件、生活预算和家庭安排交给视差。我们在两条路里放进同一个意外，周五临时加班。通勤要多久，回家还赶得上晚饭吗？还能不能画画？如果结果取决于加班频率，报告就把它变成一个签约前要问的问题。"], "openai": ["Why use BRANCH when I can ask ChatGPT? GPT helps the prototype write a possible continuation. We decide which earlier experiences stay fixed, where the user can intervene, and how to keep both versions together. In the 2045 business plan PARALLAX operates its own model. The customer buys an experience and a report.", "直接问 ChatGPT 也能得到一个故事。用 BRANCH 时，你可以回到一个具体节点，保留之前的经历，只改当时的决定，再对照两个版本。现有原型调用 GPT，选择怎么改、结果怎么比较、档案如何交到人手里，由我们设计和执行。设定中的视差则运营自己的模型。"], "saas": ["An individual can pay once online for two paths and a report. We would start with young adults aged 18 to 28. Someone weighing a move alongside family responsibilities could commission a tailored simulation and review it with a specialist. SaaS describes how we deliver the service. The plan targets 45% of revenue from online simulations and 40% from bespoke work. Neither percentage comes from campus sales.", "我们先面向 18 到 28 岁、想试另一种选择的年轻人。一次线上付费就能体验两条路线，保存一份报告。遇到转行、迁居和照顾家人交织的情况，可以委托顾问定制情境，再一起复盘。SaaS 指软件在线交付。商业计划里，线上模拟和定制项目的目标收入占比分别是 45% 和 40%，这两个数字是设想。"]};
-let lastServiceSection="";
-function syncServiceNote(key){
- if(lastServiceSection===key)return;
- lastServiceSection=key;oldNotes.model=serviceNotes[key];
- if(S.active==="model")syncNotes();
-}
 let revealObs=null,countObs=null,videoObs=null,scrollFrame=0,autoFrame=0,autoTime=0,autoTarget=0,sceneEls=[],beats=[],lastFocus=null,closeGeneration=0;
 let counters=new Set(),pending=new WeakMap(),visVideos=new Set(),playing=new WeakMap(),lastShown="";
 const maxY=()=>Math.max(0,document.documentElement.scrollHeight-window.innerHeight),fmt=(n,d)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -97,25 +90,25 @@ function setStep(i,force=false){if(!force&&S.step===i)return;S.step=i;
  all(".film-layer").forEach((el,j)=>{el.classList.toggle("on",j===i);el.setAttribute("aria-hidden",String(j!==i));});
  all(".beat").forEach((el,j)=>el.classList.toggle("active",j===i));all(".step-ticks i").forEach((el,j)=>el.classList.toggle("on",j<=i));
  playVisible();}
-function setActive(id){if(id===S.active)return;S.active=id;syncNotes();
+function setActive(id){if(id===S.active)return;S.active=id;
  try{if(location.protocol!=="file:"){history.replaceState(null,"","#"+id);}}catch(_){}}
 function update(){scrollFrame=0;followDemo();watchEnd();const y=window.scrollY,H=window.innerHeight;
  $("read-line").style.transform=`scaleX(${maxY()?Math.min(1,y/maxY()):0})`;
- if(sceneEls.length){const line=H*.43;let id=sceneEls[0].id;for(const s of sceneEls){const edge=s.id==="posters"?Math.min(line,$("mast").offsetHeight+$("identity").offsetHeight*.68):line;if(s.getBoundingClientRect().top<=edge)id=s.id;else break;}if(y>=maxY()-2)id=order[order.length-1];if(id==="model")syncServiceNote($("saas").getBoundingClientRect().top<=line?"saas":$("openai").getBoundingClientRect().top<=line?"openai":"model");setActive(id);}
+ if(sceneEls.length){const line=H*.43;let id=sceneEls[0].id;for(const s of sceneEls){const edge=s.id==="posters"?Math.min(line,$("mast").offsetHeight+$("identity").offsetHeight*.68):line;if(s.getBoundingClientRect().top<=edge)id=s.id;else break;}if(y>=maxY()-2)id=order[order.length-1];setActive(id);}
  if(beats.length){const mark=H*.53;let ix=0;for(let j=0;j<beats.length;j++){if(beats[j].getBoundingClientRect().top<=mark)ix=j;else break;}setStep(ix);}
  if(S.motion){const field=$("pilot"),hero=$("opening");if(hero)hero.style.setProperty("--hero-drift",Math.min(1,y/H).toFixed(3));if(field){const rect=field.getBoundingClientRect();if(rect.top<H&&rect.bottom>0)field.style.setProperty("--field-drift",((H-rect.top)/(rect.height+H)).toFixed(3));}}
 }
 function queue(){if(!scrollFrame)scrollFrame=requestAnimationFrame(update);}
 function langButtons(){
  document.documentElement.lang=S.l?"zh-Hans":"en";$("language").textContent=t("中文","EN");$("language").ariaLabel=t("切换到中文","Switch to English");
- $("notes").querySelector("span").textContent=t("Notes","讲稿");$("notes").ariaLabel=t("Speaker notes","演讲稿");$("notes").title=t("Speaker notes (N)","演讲稿（N）");$("tools").ariaLabel=t("Presentation controls","路演控制");
+ $("tools").ariaLabel=t("Presentation controls","路演控制");
  $("full").ariaLabel=document.fullscreenElement?t("Exit full screen","退出全屏"):t("Full screen","全屏");$("full").title=$("full").ariaLabel+" (F)";
  $("dismiss").ariaLabel=t("Close","关闭");$("skip").textContent=t("Skip to presentation","跳至路演正文");$("motion").ariaLabel=S.motion?t("Pause visual motion","暂停视觉动画"):t("Resume visual motion","恢复视觉动画");$("motion").title=$("motion").ariaLabel;$("motion").setAttribute("aria-pressed",String(S.motion));$("motion").querySelector("span").textContent=t("Motion","动效");
  $("play").setAttribute("aria-pressed",String(S.auto));$("play").querySelector("span").textContent=S.auto?t("Pause","暂停"):t("Auto-scroll","自动滚动");$("play").ariaLabel=S.auto?t("Pause auto-scroll","暂停自动滚动"):t("Start auto-scroll","开始自动滚动");$("play").title=$("play").ariaLabel+" (P)";
 }
 function auto(stopOnly=false){
- if(S.auto||stopOnly){S.auto=false;cancelAnimationFrame(autoFrame);autoTime=0;langButtons();syncNotes();return;}
- if($("sheet").open)return;if(window.scrollY>=maxY()-2)window.scrollTo(0,0);S.auto=true;autoTime=0;autoTarget=window.scrollY;langButtons();syncNotes();
+ if(S.auto||stopOnly){S.auto=false;cancelAnimationFrame(autoFrame);autoTime=0;langButtons();return;}
+ if($("sheet").open)return;if(window.scrollY>=maxY()-2)window.scrollTo(0,0);S.auto=true;autoTime=0;autoTarget=window.scrollY;langButtons();
  const tick=now=>{if(!S.auto)return;if(!autoTime)autoTime=now;const dt=Math.min(75,now-autoTime);autoTime=now;if(holdDemo()){autoFrame=requestAnimationFrame(tick);return;}const remaining=maxY()-autoTarget;
  if(remaining<innerHeight*.86&&S.motion){
    const u=Math.max(0,Math.min(1,remaining/(innerHeight*.86)));
@@ -128,12 +121,11 @@ function mount(){clearWatchers();$("show").innerHTML=view();sceneEls=order.map($
 function flip(){
  auto(true);const old=$(S.active),id=old?old.id:"opening",H=window.innerHeight,rel=old?(-old.getBoundingClientRect().top+H*.38)/old.offsetHeight:0;
  S.l=1-S.l;const hash=location.hash;try{if(location.protocol!=="file:"){const u=new URL(location.href);if(S.l)u.searchParams.set("lang","zh");else u.searchParams.delete("lang");u.hash=hash;history.replaceState(null,"",u);}}catch(_){}
- mount();const restore=()=>{const to=$(id);if(to){const y=to.getBoundingClientRect().top+window.scrollY+rel*to.offsetHeight-H*.38;window.scrollTo({top:Math.max(0,y),behavior:"instant"});}update();};restore();requestAnimationFrame(()=>requestAnimationFrame(restore));if($("sheet").open&&S.panel)panelContent();syncNotes();
+ mount();const restore=()=>{const to=$(id);if(to){const y=to.getBoundingClientRect().top+window.scrollY+rel*to.offsetHeight-H*.38;window.scrollTo({top:Math.max(0,y),behavior:"instant"});}update();};restore();requestAnimationFrame(()=>requestAnimationFrame(restore));if($("sheet").open&&S.panel)panelContent();
 }
 function sectionUrl(id){if(id==="roadmap"){window.scrollTo({top:maxY(),behavior:"instant"});return;}const a=$(id);if(a)window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+window.scrollY-$("mast").offsetHeight),behavior:"instant"});}
-function noteBody(){const c=ch(S.active);return `<h2 id="sheet-title">${L(c.name)}</h2><p class="speech">${L(oldNotes[S.active])}</p><div class="sheet-foot"><button type="button" class="quiet" data-panel="sources">${t("Credits & sources","资料与出处")}</button><button class="sheet-btn" data-act="present" type="button">${t("Separate notes window","打开独立讲稿窗")}</button></div>`;}
 function panelContent(){
- let h="";if(S.panel==="notes")h=noteBody();
+ let h="";
  if(S.panel==="issues")h=`<h2 id="sheet-title">${t("Seven field notes","七个现场问题")}</h2><ol class="field-list">${window.PITCH.issues.map((r,i)=>`<li><strong>${String(i+1).padStart(2,"0")} · ${L(r[0])}</strong><p>${L(r[1])}</p></li>`).join("")}</ol>`;
  if(S.panel==="sources")h=`<h2 id="sheet-title">${t("Credits & sources","资料与出处")}</h2><ul class="credits-list">
  <li><strong>${t("Product footage","产品影像")}</strong><p>BRANCH Website Showcase EN · Refined Devices v7. BRANCH / Lin · Parallel lives, Personal life file, Life report. ${t("The 15-second cut and four interface clips use the original footage and the fictional profile Lin.","15 秒演示和四段界面片段均剪自原版影像，使用虚构演示档案 Lin。")}</p></li>
@@ -177,20 +169,14 @@ document.addEventListener("click",e=>{
 
 function openPanel(k){auto(true);S.panel=k;lastFocus=document.activeElement;panelContent();if(!$("sheet").open)$("sheet").showModal();document.body.classList.add("has-dialog");$("sheet").scrollTop=0;}
 function closePanel(){if($("sheet").open)$("sheet").close();}
-function notesPopup(){
- let w=S.presenter;try{if(!w||w.closed){w=window.open("","branchScrollSpeaker","width=720,height=660,resizable=yes,scrollbars=yes");
- if(!w){$("sheet-inner").insertAdjacentHTML("beforeend",`<p class="fc-foot" role="status">${t("The browser blocked the second window. You can still read the notes here.","浏览器阻止了新窗口，仍可在此处查看讲稿。")}</p>`);return;}
- S.presenter=w;w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BRANCH / Presenter</title><style>*{box-sizing:border-box}body{background:#111311;color:#fcfcf9;margin:0;font:18px/1.65 system-ui,"Microsoft YaHei",sans-serif}main{padding:clamp(22px,5vw,50px);max-width:850px;margin:auto}small,aside{color:#bec3b9}h1{line-height:1.12;letter-spacing:-.04em;margin:15px 0 23px}p{font-size:clamp(20px,3vw,26px)}aside{border-top:1px solid #74796f;padding-top:14px}button{background:transparent;color:white;border:1px solid #a0a49c;font:inherit;margin:17px 7px 0 0;padding:6px 12px;cursor:pointer}</style></head><body><main><small id="mark"></small><h1 id="current"></h1><p id="speak"></p><aside id="upcoming"></aside><button id="roll"></button><button id="langs"></button></main></body></html>`);w.document.close();w.document.getElementById("roll").onclick=()=>auto();w.document.getElementById("langs").onclick=flip;}
- closePanel();syncNotes();w.focus();}catch(_){S.presenter=null;}}
-function syncNotes(){if(S.panel==="notes"&&$("sheet").open)panelContent();const w=S.presenter;if(!w||w.closed)return;try{const d=w.document,f=x=>d.getElementById(x),i=order.indexOf(S.active);d.documentElement.lang=S.l?"zh-Hans":"en";f("mark").textContent=`BRANCH  /  ${String(i+1).padStart(2,"0")} · ${t("Live speaker notes","同步演讲稿")}`;f("current").textContent=L(ch(S.active).name);f("speak").textContent=L(oldNotes[S.active]);f("upcoming").textContent=i===order.length-1?t("End of presentation","演讲结束"):t("Next","接下来")+" · "+L(ch(order[i+1]).name);f("roll").textContent=S.auto?t("Pause","暂停"):t("Auto-scroll","自动滚动");f("langs").textContent=t("中文","EN");}catch(_){S.presenter=null;}}
 async function fullscreen(){try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else openPanel("fullscreen");}catch(_){openPanel("fullscreen");}}
-document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.panel){openPanel(b.dataset.panel);return;}if(b.dataset.act==="present"){notesPopup();return;}
- switch(b.id){case"play":auto();break;case"motion":motion();break;case"notes":openPanel("notes");break;case"language":flip();break;case"full":fullscreen();break;case"dismiss":closePanel();break;}});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.panel){openPanel(b.dataset.panel);return;}
+ switch(b.id){case"play":auto();break;case"motion":motion();break;case"language":flip();break;case"full":fullscreen();break;case"dismiss":closePanel();break;}});
 $("sheet").addEventListener("close",()=>{S.panel="";document.body.classList.remove("has-dialog");if(lastFocus&&lastFocus.isConnected)lastFocus.focus({preventScroll:true});lastFocus=null;});
 $("sheet").addEventListener("click",e=>{if(e.target===$("sheet")){let b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closePanel();}});
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.altKey||e.metaKey||["INPUT","TEXTAREA","SELECT","VIDEO"].includes(e.target.tagName))return;if($("sheet").open){if(e.key==="Escape"){e.preventDefault();closePanel();}return;}
  if(["ArrowDown","ArrowUp","PageDown","PageUp","Home","End"," "].includes(e.key)){if(S.auto)auto(true);return;}
- switch(e.key.toLowerCase()){case"n":e.preventDefault();openPanel("notes");break;case"f":e.preventDefault();fullscreen();break;case"p":e.preventDefault();auto();break;case"m":e.preventDefault();motion();break;case"escape":if(S.auto)auto(true);break;}
+ switch(e.key.toLowerCase()){case"f":e.preventDefault();fullscreen();break;case"p":e.preventDefault();auto();break;case"m":e.preventDefault();motion();break;case"escape":if(S.auto)auto(true);break;}
 });
 window.addEventListener("wheel",()=>{if(S.auto)auto(true);},{passive:true});window.addEventListener("touchstart",e=>{if(S.auto&&!e.target.closest("#play"))auto(true);},{passive:true});
 window.addEventListener("scroll",queue,{passive:true});window.addEventListener("resize",queue);document.addEventListener("fullscreenchange",langButtons);
