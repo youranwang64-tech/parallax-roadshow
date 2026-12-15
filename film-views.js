@@ -94,32 +94,6 @@ function endFilm(){
  </section>`;
 }
 const edition=window.makeFieldEdition({t,pic,asset,motif});
-function diagrams(){
-const arrow='<span class="dbArrow" aria-hidden="true">→</span>';
-const section=(id,head,sub,body,dark='')=>'<div id="'+id+'" class="dbPage '+dark+'"><div class="wrap"><h2>'+head+'</h2><p>'+sub+'</p>'+body+'</div></div>';
-const style=`<style>
-.dbPage{background:#f8f7f3;color:#181918;display:grid;align-items:center;min-height:100svh;box-sizing:border-box;padding:105px 0 68px;--db:#be3326}
-.dbPage.dbDark{background:#171918;color:#fff;--db:#ff917f}
-.dbPage .wrap{width:90%;max-width:1440px;margin:auto}
-.dbPage h2{font-size:clamp(34px,4.7vw,80px);font-weight:750;line-height:1.1;letter-spacing:-.035em;margin:0}
-.dbPage p{font-size:clamp(18px,1.7vw,31px);margin:1em 0;color:var(--db);line-height:1.4}
-.dbFlow,.dbFlow>div>div,.dbFuture{display:flex;align-items:center;justify-content:space-between;gap:1.4vw}
-.dbFlow{font-size:clamp(20px,2.15vw,40px);line-height:1.25;font-weight:700;padding:5vh 0}
-.dbFlow>div{flex:1.5}.dbFlow>div>div{padding:.85em 0;border-bottom:1px solid #9998}
-.dbFlow>span:not(.dbArrow){flex:1;text-align:center}
-.dbFlow strong,.dbArrow,.dbFuture b{color:var(--db)}.dbArrow{font-family:Arial;font-size:1.75em}
-.dbFuture{background:#171918;color:#fff;padding:1em 1.3em;font-size:clamp(18px,1.6vw,32px);line-height:1.45;margin-top:4vh;justify-content:flex-start}.dbFuture b{font-size:1.6em;color:#ff917f}
-@media(max-width:760px){.dbFlow{flex-direction:column;padding:20px 0;gap:8px}.dbFlow>div{width:100%}.dbArrow{transform:rotate(90deg);font-size:28px}.dbFuture{flex-direction:column;align-items:flex-start}.dbPage{padding:88px 0 45px}}
-</style>`
-const row=(a,b)=>'<div>'+a+'<strong>'+b+'</strong></div>'
-const flow=(...args)=>'<div class="dbFlow">'+args.join(arrow)+'</div>'
-const label=x=>'<span>'+x+'</span>'
-let sales=section('purchases',t('What do visitors pay for?','参加者为什么付费？'),t('Free entry and a digital file. Both physical items are optional.','现场体验和电子档案免费，实物可单独选购。'),flow(label(t('Free session','免费体验')),label(t('Digital file','电子档案')),'<div>'+row(t('Keep the file','保存电子档案'),'¥0')+row(t('Printed report','纸质档案'),'¥9.90')+row(t('Robot + stickers','小机器人和贴纸'),'¥19.90')+'</div>'))
-let gpt=section('openai',t('OpenAI and PARALLAX','OpenAI 与视差'),t('GPT continues the story. PARALLAX compares the two paths.','GPT 续写故事，视差让两条路线可以对照。'),flow(label(t('Same budget','同一份家庭预算')),'<div>'+row(t('Local company','本地公司'),t('Late shift','周五加班'))+row(t('Design studio','外地工作室'),t('Late shift','周五加班'))+'</div>',label(t('One report','一份对照报告')))+'<p>'+t('Compare rent and commuting time. Which job leaves time to draw?','对照房租和通勤，哪份工作还能给画画留出时间？')+'</p>','dbDark')
-let pay=section('saas',t('Would graduates pay for a comparison?','毕业生愿意为对照报告付费吗？'),t('We plan to keep the basic experience free and offer a paid simulation.','下一步保留免费体验，测试深度模拟按次收费。'),flow(label(t('Two job offers','两份真实录用条件')),label(t('One paid report','一次付费，一份报告')),label(t('Time and cost','每周空闲时间与每月开销')))+'<p>'+t('Track the purchase rate and the cost of model use and staff review per report.','记录付费率，核算每份报告的模型调用和人工复核成本。')+'</p><div class="dbFuture"><b>2045</b>'+t('We imagine BRANCH as an online service (SaaS), with a project fee for personal advice.','未来设想中，BRANCH 以 SaaS 方式在线运营，一对一咨询按项目收费。')+'</div>')
-return style+'<section class="scene" id="economics" data-scene>'+sales+econ().replace('id="economics" data-scene','id="sales-result"')+'</section><section class="scene" id="model" data-scene>'+gpt+pay+'</section>'
-}
-const view=()=>[hero(),world(),edition.identity(),edition.posters(),edition.cards(),edition.goods(goods()),edition.pilot(),journey(),demo(),linArchive(),diagrams(),endFilm()].join("");
+const view=()=>[hero(),world(),edition.identity(),edition.posters(),edition.cards(),edition.goods(goods()),edition.pilot(),journey(),demo(),linArchive(),econ(),edition.business(),endFilm()].join("");
 window.F={state,t,L,safe,asset,order,ch:id=>D.chapters.find(c=>c.id===id),view,stepData};
 })();
-

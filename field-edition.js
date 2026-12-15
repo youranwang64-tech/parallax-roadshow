@@ -36,39 +36,39 @@ window.makeFieldEdition = function ({t,pic,asset,motif}) {
   }
   function business(){
     const columns=[
-      [t("Role","分工"),t("Continues the story","根据已有经历续写故事"),t("Keeps both paths for comparison","保留原路线和改写后的路线")],
-      [t("Job example","择业示例"),t("Describes a late shift","推演周五加班后的情境"),t("Keeps the family budget fixed","固定预算和家庭安排，只改变工作")],
-      [t("Result","结果"),t("One possible outcome","一种可能的后续经历"),t("A report on rent, travel and free time","对照房租、通勤和可支配时间")],
+      [t("Service","服务"),t("General AI for writing, coding and other tasks","写作、编程等通用 AI 服务"),t("Personal simulations of a job change, a move or further study","面向个人的择业、搬家和升学模拟")],
+      [t("Delivery","交付"),t("ChatGPT and API access","ChatGPT 和 API 接口"),t("Two scenarios and a personal comparison report","两种可体验的生活情境和个人对照报告")],
+      [t("Payment","付费"),t("Subscriptions or metered API use","订阅或按 API 调用量付费"),t("Individuals pay per simulation or bespoke project","个人按次购买模拟，或按项目购买定制服务")]
     ];
     return `<section class="scene business" id="model" data-scene>
       <div class="wrap personal-intro">
         <div class="rise">
-        <h2>${t("Would you pay to<br><b>compare two jobs?</b>","你愿意付费<br><b>比较两份工作吗？</b>")}</h2></div>
+        <h2>${t("Try the same week<br><b>in both jobs.</b>","两份工作，<br><b>同一个星期。</b>")}</h2></div>
         <div class="model-story rise">
           <p>${t("Back in 2045, both teams ask you to work late on Friday. Could you make it home for dinner? Would you still have time to draw?","回到 2045 年。周五，两家公司都临时要求加班。你还能赶回家吃晚饭吗？这一周还剩多少时间画画？")}</p>
-          <p>${t("With the same budget and family commitments, compare rent, commuting time and the hours left to draw.","保持预算和家庭安排不变，看看两份工作的房租、通勤和画画时间有何差别。")}</p>
+          <p>${t("With BRANCH, you try both jobs on the same budget and family schedule. Your report compares rent, travel and free time, then lists what to check before you sign.","视差把预测报告里的工时和收入放进具体的日常。你带着同一份预算和家庭安排，在 BRANCH 里分别试过两种生活。个人报告会对照房租、通勤和空闲时间，列出签约前还要问清的事。")}</p>
         </div>
         <div class="choice-strip rise"><span>${motif("person")}${t("Set your budget","设定个人条件")}</span><span>${motif("fork")}${t("Live through two paths","体验两条路线")}</span><span>${motif("archive")}${t("Compare the trade-offs","拿到个人对照报告")}</span></div>
       </div>
-      <div class="wrap compare-block" id="openai"><div class="rise"><h2>${t("OpenAI and <b>PARALLAX today</b>","今天的 OpenAI <b>与视差</b>")}</h2>
-        <p class="model-deck">${t("Why use BRANCH when you could ask ChatGPT? Our prototype uses GPT to continue a story. BRANCH keeps the original path so you can compare both outcomes in one report.","原型用 OpenAI 的 GPT 续写故事。视差让用户改写一个决定，再把两条路线放在一起比较。")}</p></div>
-        <div class="compare-table" role="table" aria-label="${t("How the services work","服务对照")}"><div role="row" class="compare-row compare-head"><div role="columnheader">${t("Company","公司")}</div><div role="columnheader">OpenAI GPT</div><div role="columnheader">PARALLAX</div></div>${columns.map(r=>`<div role="row" class="compare-row rise"><div role="rowheader">${r[0]}</div><div role="cell">${r[1]}</div><div role="cell">${r[2]}</div></div>`).join("")}</div>
+      <div class="wrap compare-block" id="openai"><div class="rise"><h2>${t("OpenAI and <b>PARALLAX</b>","OpenAI <b>与视差</b>")}</h2>
+        <p class="model-deck">${t("Our prototype uses GPT to write a possible continuation. We design how people change a decision, compare both paths and keep the report. In the 2045 setting, PARALLAX runs its own model and scenario library.","现有原型用 GPT 推演后续。视差设计改写规则，保留原路线，让用户逐段比较，最后交付个人报告。到了故事中的 2045 年，视差运营自己的模型和情境库。")}</p></div>
+        <div class="compare-table" role="table" aria-label="${t("How the services work","服务对照")}"><div role="row" class="compare-row compare-head"><div role="columnheader">${t("Company","公司")}</div><div role="columnheader">OpenAI</div><div role="columnheader">PARALLAX / 2045</div></div>${columns.map(r=>`<div role="row" class="compare-row rise"><div role="rowheader">${r[0]}</div><div role="cell">${r[1]}</div><div role="cell">${r[2]}</div></div>`).join("")}</div>
       </div>
       <div class="wrap saas" id="saas">
         <div class="rise">
           
-          <h2>${t("How BRANCH <b>earns money</b>","视差的<b>收入来源</b>")}</h2>
-<p class="saas-lede">${t("Today, visitors pay only for physical items. Would graduates also pay for a detailed comparison of two job offers?","目前收入来自实物销售。毕业生愿意为两份工作的详细对比付费吗？")}</p>
+          <h2>${t("What do people <b>pay for?</b>","用户为<b>什么付费？</b>")}</h2>
+          <p class="saas-lede">${t("Self-service starts with young adults aged 18 to 28. People facing a move or a career change can ask a specialist for a tailored simulation.","线上自助模拟先面向 18 到 28 岁、想探索另一种选择的年轻人。转行、搬家和照顾家人牵涉在一起时，也可以请视差做一对一定制。")}</p>
         </div>
         <div class="saas-details rise">
-          <div><h3>${t("Current sales","目前的实物销售")}</h3>
-          <p>${t("The experience and digital file are free. Visitors can buy a printed report for ¥9.90 or a robot and sticker pack for ¥19.90.","现场体验和电子档案免费。纸质档案每份 9.90 元，小机器人和贴纸套装每套 19.90 元。")}</p></div>
-          <div><h3>${t("Next pricing test","下一步尝试按次收费")}</h3>
-<p>${t("We plan to keep basic access free and test a fee per simulation. A personal report would compare monthly costs and free time using real job offers.","保留免费体验，尝试按次收取深度模拟费用。用户提供真实录用条件，个人报告对照每月开销和每周空闲时间。")}</p></div>
+          <div><h3>${t("Pay per simulation","线上自助模拟，按次付费")}</h3>
+          <p>${t("Enter your circumstances, change one decision and compare two lives. One payment covers the simulation and a personal report.","输入个人条件，改写一个决定，比较两条人生路线。一次费用包含线上模拟和个人对照报告。")}</p></div>
+          <div><h3>${t("Pay per bespoke project","一对一定制，按项目收费")}</h3>
+          <p>${t("A specialist works with you to define constraints, build the scenarios and review what each option would cost in time and money.","顾问先与你梳理预算、家庭责任和工作安排，再定制生活情境，陪你复盘每条路要付出的时间和金钱。")}</p></div>
         </div>
         <div class="saas-investors rise">
-          <h3>${t("Our vision for 2045","2045 年的服务设想")}</h3>
-          <div><p>${t("We imagine running BRANCH as software as a service (SaaS). For complex decisions like moving a family for work, we would charge per project for one-to-one advice.","我们设想以软件即服务（SaaS）的方式在线运营 BRANCH。遇到全家迁居等复杂选择，用户可以按项目付费，请顾问一对一协助。")}</p>
+          <h3>${t("Software as a Service","软件即服务（SaaS）")}</h3>
+          <div><p>${t("PARALLAX operates BRANCH online and updates its scenarios. Users can return for a new simulation when another decision comes up.","视差在线运营 BRANCH，持续更新情境。遇到下一次人生选择时，用户可以按需再次购买。")}</p>
           </div>
         </div>
       </div>
